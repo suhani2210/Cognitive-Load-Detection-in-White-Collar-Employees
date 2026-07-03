@@ -1,14 +1,5 @@
 # Cognitive Load Estimation using Machine Learning and Eye Tracking
 
-<p align="center">
-  <img src="https://img.shields.io/badge/python-3.11%2B-blue.svg" alt="Python">
-  <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License">
-  <img src="https://img.shields.io/badge/scikit--learn-1.4-orange.svg" alt="sklearn">
-  <img src="https://img.shields.io/badge/XGBoost-2.0-red.svg" alt="XGBoost">
-  <img src="https://img.shields.io/badge/LightGBM-4.3-brightgreen.svg" alt="LightGBM">
-  <img src="https://img.shields.io/badge/validation-LOSO--CV-purple.svg" alt="LOSO">
-</p>
-
 > A two-stage machine learning pipeline that estimates human cognitive load from physiological and eye-tracking signals, then distills that knowledge into a **gaze-only** model that needs no body-worn sensors at deployment.
 
 ---
