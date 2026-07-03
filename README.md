@@ -1,4 +1,4 @@
-# CLARE-CL: Cognitive Load Estimation via Two-Stage Sensor Knowledge Distillation
+# Cognitive Load Estimation using Machine Learning and Eye Tracking
 
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.11%2B-blue.svg" alt="Python">
@@ -13,7 +13,7 @@
 
 ---
 
-## TL;DR
+## Project Overview
 
 Wearable sensors (EEG, ECG, skin conductance) predict cognitive load well but are impractical in real workplaces. This project trains a physiological "teacher" model, then distills its knowledge into a lightweight **eye-tracking-only "student"** model. At deployment, only a webcam-grade gaze stream is required.
 
@@ -30,7 +30,7 @@ All results reported under **leave-one-subject-out cross-validation**, the stric
 
 Cognitive overload causes errors in high-stakes environments: air traffic control, surgery, heavy-vehicle operation, and command-and-control settings. A system that flags overload in real time could trigger task rebalancing or assistance before performance degrades.
 
-The core problem: the sensors that measure cognitive load accurately (EEG caps, ECG chest straps, skin-conductance electrodes) are impractical for daily workplace use. This project solves that with **sensor-level knowledge distillation** — training on the full sensor suite once, then deploying with only an eye tracker.
+The core problem: the sensors that measure cognitive load accurately (EEG caps, ECG chest straps, skin-conductance electrodes) are impractical for daily workplace use. This project solves that with **sensor-level knowledge distillation** : training on the full sensor suite once, then deploying with only an eye tracker.
 
 ---
 
@@ -42,7 +42,7 @@ The core problem: the sensors that measure cognitive load accurately (EEG caps, 
 
 3. **Leakage-free LOSO stacking protocol.** The meta-learner never sees base-learner predictions on windows used to train those base learners. Full 18-fold outer loop with per-fold base-learner refitting.
 
-4. **Temporal context feature engineering.** Rolling-window statistics (mean, std, delta over K=3,5 prior windows) exploit the ~0.6 lag-1 autocorrelation of cognitive load that window-independent models discard. Applied to physiological features only — deliberately excluded from gaze features to prevent autocorrelation-driven metric inflation (documented in `docs/METHODOLOGY.md`).
+4. **Temporal context feature engineering.** Rolling-window statistics (mean, std, delta over K=3,5 prior windows) exploit the ~0.6 lag-1 autocorrelation of cognitive load that window-independent models discard. Applied to physiological features only, deliberately excluded from gaze features to prevent autocorrelation-driven metric inflation (documented in `docs/METHODOLOGY.md`).
 
 5. **Bayesian hyperparameter optimisation.** Optuna TPE search (60 trials/model) with the LOSO-CV Pearson r as the direct objective. Converged to shallow trees (depth=2) with strong L2 regularisation, confirming that deep trees overfit at this sample size.
 
@@ -80,48 +80,11 @@ clare-cl/
 │
 ├── evaluation.py                 # Metrics + plotting
 │
-├── docs/
-│   ├── METHODOLOGY.md            # Detailed methodology & design decisions
-│   ├── RESULTS.md                # Full results with per-participant breakdown
-│   └── figures/                  # Generated plots
-│
-└── notebooks/
-    └── 01_walkthrough.ipynb      # End-to-end demonstration
-```
-
----
-
-## Installation
-
-```bash
-git clone https://github.com/<your-username>/clare-cl.git
-cd clare-cl
-pip install -r requirements.txt
-```
-
-Requires Python 3.11+. Core dependencies: `scikit-learn`, `xgboost`, `lightgbm`, `optuna`, `numpy`, `pandas`, `scipy`, `matplotlib`.
-
----
-
-## Usage
-
-### Run the full non-linear pipeline
-
-```bash
-python run_nonlinear_pipeline.py --data_root /path/to/CLARE
-```
-
-### Tune hyperparameters
-
-```bash
-python tune_hyperparams.py --model xgb --n_trials 60 --data_root /path/to/CLARE
-python tune_hyperparams.py --model lgb --n_trials 60 --data_root /path/to/CLARE
-```
-
-### Data quality diagnostics
-
-```bash
-python diagnostic.py --data_root /path/to/CLARE
+└── docs/
+    ├── METHODOLOGY.md            # Detailed methodology & design decisions
+    ├── RESULTS.md                # Full results with per-participant breakdown
+    └── figures/                  # Generated plots
+ 
 ```
 
 ---
@@ -133,14 +96,13 @@ The [CLARE dataset](https://doi.org/10.1109/ACII.2024) (Bhatti et al., 2024) con
 - 20 participants, up to 4 sessions each, ~3,876 labelled 60-second windows
 - 4 sensor modalities: EEG (31 features), ECG/HRV (13), EDA (14), Gaze (25)
 
-> The dataset is not redistributed here. See the original source for access.
 
 ---
 
 ## Methodology Highlights
 
 ### Per-participant normalisation
-Both features and labels are z-scored within each participant. This removes between-person physiological baselines (one person's resting heart rate differs from another's) so the model learns **within-person cognitive-load dynamics** rather than individual baselines — essential for LOSO generalisation.
+Both features and labels are z-scored within each participant. This removes between-person physiological baselines (one person's resting heart rate differs from another's) so the model learns **within-person cognitive-load dynamics** rather than individual baselines which is essential for LOSO generalisation.
 
 ### Leave-one-subject-out cross-validation
 Every reported metric holds out one entire participant for testing and trains on the rest. This is the only protocol that reflects real deployment, where the system encounters people it has never seen.
@@ -158,29 +120,5 @@ See [`docs/RESULTS.md`](docs/RESULTS.md) for the complete breakdown including pe
 
 **Headline:** the non-linear ensemble improved physiological cognitive-load estimation by **41%** over the linear baseline (r: 0.266 → 0.375) under strict LOSO cross-validation, raising the number of participants with strong individual fit (r > 0.5) from 0/18 to 6/18.
 
----
 
-## Citing
 
-If you use this code, please cite the CLARE dataset:
-
-```bibtex
-@inproceedings{bhatti2024clare,
-  title     = {CLARE: Cognitive Load Assessment in Realtime},
-  author    = {Bhatti, Anubhav and others},
-  booktitle = {Affective Computing and Intelligent Interaction},
-  year      = {2024}
-}
-```
-
----
-
-## License
-
-MIT — see [LICENSE](LICENSE).
-
----
-
-## Author
-
-Built as an applied machine-learning research project exploring physiological signal processing, ensemble learning, and knowledge distillation across sensor modalities.
